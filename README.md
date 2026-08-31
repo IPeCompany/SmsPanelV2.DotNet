@@ -31,11 +31,12 @@ dotnet add package IPE.SmsIR
 
 ## Usage
 
-The examples below show how to initiate SmsIr helper class and send SMS message using the SmsIr .NET helper library.
+The examples below show how to initiate SmsIr helper class and send SMS message using the SmsIr .NET helper library. You can create an instance manually or register it with dependency injection.
 
 We also provide [an ASP.NET Core sample project](https://github.com/IPeCompany/SmsPanelV2.DotNetCore.Samples) that explains each example in more detail.
 
 * [Quick Start](#quick-start)
+* [Dependency Injection](#dependency-injection)
 * [Sends](#sends)
     * [Verify Send](#verify-send)
     * [Bulk Send](#bulk-send)
@@ -66,6 +67,40 @@ SmsIr smsIr = new SmsIr("YOUR API KEY");
 var bulkSendResult = await smsIr.BulkSendAsync(95007079000006, "your text message", new string[] { "9120000000" });
 
 var verificationSendResult = await smsIr.VerifySendAsync("9120000000", 100000, new VerifySendParameter[] { new VerifySendParameter("Code", "12345") });
+```
+
+<br/>
+
+### Dependency Injection
+
+In ASP.NET Core (or any app using `Microsoft.Extensions.DependencyInjection`), register `SmsIr` once and inject it where needed:
+
+```csharp
+using IPE.SmsIrClient.Extensions;
+using Microsoft.Extensions.DependencyInjection;
+
+// Program.cs / Startup.cs
+services.AddSmsIr("YOUR API KEY");
+
+// optional: choose lifetime (default is Singleton)
+services.AddSmsIr("YOUR API KEY", ServiceLifetime.Scoped);
+```
+
+```csharp
+public class SmsService
+{
+    private readonly SmsIr _smsIr;
+
+    public SmsService(SmsIr smsIr)
+    {
+        _smsIr = smsIr;
+    }
+
+    public async Task SendAsync()
+    {
+        await _smsIr.BulkSendAsync(95007079000006, "your text message", new string[] { "9120000000" });
+    }
+}
 ```
 
 <br/>
